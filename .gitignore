@@ -1,32 +1,43 @@
-# Runtime / deps
-node_modules/
-.venv/
-__pycache__/
-*.pyc
-
-# Builds
-Frontend/dist/
-backend/dist/
-
-# Env / secrets
-.env
-backend/.env
-Frontend/.env
-ml_service/tmp/
-backend/tmp/
-
-# Logs / test output
+# JavaScript dependencies and generated builds
+**/node_modules/
+**/dist/
 npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
 coverage/
-*.log
 
-# OS / editor
+# Python environments, caches, and test output
+.venv/
+**/.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local environment files and secrets
+.env
+.env.*
+!.env.example
+
+# Runtime uploads, temporary files, and generated reports
+backend/tmp/
+ml_service/tmp/
+tmp/
+/output/
+
+# Raw traffic captures are local-only. Keep processed training artifacts tracked.
+data/raw/
+*.pcap
+*.pcapng
+
+# Logs and operating-system/editor files
+*.log
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
-
-# Large local-only data (raw captures incl. ~1.5 GB zip; derived small CSVs stay tracked)
-data/raw/
-*.pcap
-*.pcapng

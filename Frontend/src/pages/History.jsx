@@ -1,31 +1,42 @@
-import { useState } from 'react';
-import { getAnalysis, reportUrl } from '../services/api.js';
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { getAnalysis } from '../services/api.js';
 import { useHistory } from '../hooks/useApi.js';
-import { formatDateTime } from '../utils/format.js';
+import { useToast } from '../components/Toast.jsx';
+import { Skeleton, EmptyState } from '../components/ui.jsx';
+import RecentTable from '../components/RecentTable.jsx';
 import ResultCard from '../components/ResultCard.jsx';
 
 export default function History() {
   const { data, error, loading } = useHistory();
   const [open, setOpen] = useState(null);
   const [openError, setOpenError] = useState('');
+  const [params] = useSearchParams();
+  const toast = useToast();
 
-  async function view(id) {
-    setOpenError('');
-    try {
-      const res = await getAnalysis(id);
-      setOpen(res.analysis);
-      window.scrollTo(0, document.body.scrollHeight);
-    } catch (e) {
-      setOpenError(e.message);
-    }
-  }
+  // Deep link support: /history?view=<id> opens that result.
+  useEffect(() => {
+    const id = params.get('view');
+    if (!id) return;
+    getAnalysis(id)
+      .then((res) => setOpen(res.analysis))
+      .catch((e) => {
+        setOpenError(e.message);
+        toast(e.message, 'error');
+      });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [params]);
 
   return (
     <div className="container">
       <div className="card">
         <h1>Analysis History</h1>
-        {loading && <p className="muted">Loading history…</p>}
-        {error && <div className="alert error">{error}</div>}
+        {loading && <Skeleton lines={5} />}
+        {error && (
+          <div className="alert error" role="alert">
+            {error}
+          </div>
+        )}
         {data && !data.persistent && (
           <div className="alert info">
             Persistent history is unavailable (database not configured). Results below are temporary and will be lost
@@ -33,48 +44,36 @@ export default function History() {
           </div>
         )}
         {data && data.items.length === 0 && !loading && (
-          <p className="muted">No analyses yet. Upload a capture on the Analyze Traffic page to get started.</p>
+          <EmptyState
+            title="No analyses yet"
+            hint="Upload a capture on the Analyze Traffic page to get started."
+          />
         )}
         {data && data.items.length > 0 && (
-          <table className="history">
-            <thead>
-              <tr>
-                <th>Date</th>
-                <th>File</th>
-                <th>Prediction</th>
-                <th>Task</th>
-                <th>Status</th>
-                <th>Report</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.items.map((a) => (
-                <tr key={a.id}>
-                  <td>{formatDateTime(a.createdAt)}</td>
-                  <td>
-                    <button
-                      type="button"
-                      className="btn secondary"
-                      style={{ padding: '6px 12px', fontSize: 14 }}
-                      onClick={() => view(a.id)}
-                    >
-                      {a.filename}
-                    </button>
-                  </td>
-                  <td>{a.predictedLabel}</td>
-                  <td>{a.task}</td>
-                  <td>{a.status || 'completed'}</td>
-                  <td>
-                    <a href={reportUrl(a.id, 'json')}>JSON</a> · <a href={reportUrl(a.id, 'csv')}>CSV</a>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <>
+            <RecentTable
+              items={data.items.map((a) => ({
+                ...a,
+                filename: a.filename,
+              }))}
+              showReports
+            />
+            <p className="muted" style={{ fontSize: 13 }}>
+              Tip: click a column header to sort. Use the View link to reopen a result.
+            </p>
+          </>
         )}
-        {openError && <div className="alert error">{openError}</div>}
+        {openError && (
+          <div className="alert error" role="alert">
+            {openError}
+          </div>
+        )}
       </div>
-      {open && <ResultCard analysis={open} />}
+      {open && (
+        <div id="open-result">
+          <ResultCard analysis={open} />
+        </div>
+      )}
     </div>
   );
 }

@@ -28,7 +28,7 @@ export default function About() {
         <h2>Currently supported task</h2>
         <p>
           <strong>VPN vs non-VPN classification only.</strong> The model does not identify individual applications
-          (chat, email, video, …) even though such traffic appears in the dataset.
+          (chat, streaming, VoIP, …) even though such traffic appears in the dataset.
         </p>
         <h2>Limitations</h2>
         <ul className="steps">

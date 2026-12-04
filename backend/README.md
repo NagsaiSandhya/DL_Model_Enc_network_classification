@@ -7,7 +7,7 @@ Express API that validates PCAP uploads and proxies them to the Python ML servic
 ```cmd
 cd path\to\demo1\backend
 copy .env.example .env
-npm install
+npm ci
 npm start
 ```
 

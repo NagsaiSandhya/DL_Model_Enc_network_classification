@@ -1,4 +1,4 @@
-# A Novel Multimodel Deep Learning Framework for Encrypted Traffic Classification
+# Encrypted Traffic Classification Web Application
 
 Web application: upload a PCAP/PCAPNG capture, classify it with the existing trained model (**VPN vs non-VPN**),
 view plain-language results with charts, and download a report.
@@ -20,6 +20,20 @@ ml_service (FastAPI, :8000) ──imports──▶ src/predict.py::predict_captu
   features, same schema check, same label mapping `nonvpn→0, vpn→1`).
 - No mock predictions: every result comes from the saved scikit-learn Pipeline.
 - History works without MongoDB (in-memory, clearly labeled temporary).
+
+## Repository layout
+
+- Frontend/ contains the React/Vite user interface, pages, components, and API client.
+- backend/ contains the Express API, upload validation, controllers, history, report generation, and API tests.
+- ml_service/ contains the FastAPI inference service that adapts HTTP uploads to the shared ML pipeline.
+- src/ contains packet parsing, feature extraction, training, evaluation, and prediction code used by both the ML service and offline scripts.
+- data/processed/ contains the reusable feature dataset and its schema, label mapping, extraction log, and split manifest.
+- data/raw/ is local-only input data and is ignored by Git because packet captures are large and may have separate redistribution terms.
+- models/ contains the saved runtime model and optional CNN comparison model.
+- results/ contains saved metrics and evaluation figures.
+- output/ and temporary upload folders contain local generated files and are ignored by Git.
+
+The frontend and API code stay in their existing folders. The shared ML pipeline remains in src/ so offline training and the FastAPI service use the same parsing and feature definitions.
 
 ## Prerequisites
 
@@ -43,7 +57,7 @@ Terminal 2 — Express backend:
 ```cmd
 cd C:\MAJOR-PROJECT\demo1\backend
 copy .env.example .env
-npm install
+npm ci
 npm start
 ```
 
@@ -52,7 +66,7 @@ Terminal 3 — React frontend:
 ```cmd
 cd C:\MAJOR-PROJECT\demo1\Frontend
 copy .env.example .env
-npm install
+npm ci
 npm run dev
 ```
 
